@@ -22,3 +22,9 @@ dist/
 # IDE
 .idea/
 .vscode/
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+chroma_db/
