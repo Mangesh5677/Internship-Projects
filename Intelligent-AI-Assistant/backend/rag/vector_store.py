@@ -1,6 +1,8 @@
 
+import uuid
 import chromadb
 from sentence_transformers import SentenceTransformer
+
 
 class VectorStore:
 
@@ -23,12 +25,7 @@ class VectorStore:
             chunks
         ).tolist()
 
-        existing_count = self.collection.count()
-
-        ids = [
-            f"document_{existing_count + i}"
-            for i in range(len(chunks))
-        ]
+        ids = [str(uuid.uuid4()) for _ in chunks]
 
         self.collection.add(
             ids=ids,
@@ -40,13 +37,18 @@ class VectorStore:
 
     def search_documents(self, question, top_k=3):
 
+        count = self.collection.count()
+
+        if count == 0:
+            return []
+
         query_embedding = self.embedding_model.encode(
             [question]
         ).tolist()
 
         results = self.collection.query(
             query_embeddings=query_embedding,
-            n_results=min(top_k, self.collection.count())
+            n_results=min(top_k, count)
         )
 
         return results.get("documents", [[]])[0]
